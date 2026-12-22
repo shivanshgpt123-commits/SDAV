@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continuous Probability Distributions: Industry Applications</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">AIML Lab</span>
+        <h1>Continuous Probability Distributions: Industry Applications</h1>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+        &#9776;
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-page="home">Home</button>
+        <button class="nav-btn" data-page="normal">1. Normal Distribution</button>
+        <button class="nav-btn" data-page="exponential">2. Exponential Distribution</button>
+        <button class="nav-btn" data-page="clt">3. Central Limit Theorem</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME PAGE -->
+    <section id="page-home" class="page active" aria-labelledby="home-heading">
+      <div class="hero-card">
+        <h2 id="home-heading">Learn Continuous Probability Through Real Industry Scenarios</h2>
+        <p class="lead">
+          Welcome! This interactive learning tool helps undergraduate AIML students connect
+          continuous probability distributions to practical engineering and data science problems.
+          Instead of memorizing formulas in isolation, explore how factories, cloud servers, and
+          warehouses use probability to make reliable decisions.
+        </p>
+        <div class="hero-highlights">
+          <div class="highlight-pill">Beginner-Friendly Language</div>
+          <div class="highlight-pill">6-Step Structured Modules</div>
+          <div class="highlight-pill">Interactive Parameters &amp; Plots</div>
+        </div>
+      </div>
+
+      <h3 class="section-title">Choose a Module to Begin</h3>
+      <div class="module-grid">
+        <article class="module-card">
+          <div class="module-tag">Module 1</div>
+          <h4>Normal Distribution</h4>
+          <p class="module-subtitle">Manufacturing Quality Control</p>
+          <p class="module-desc">
+            Understand how factories measure part dimensions, spot defects outside tolerance limits,
+            and use the classic bell curve to maintain product quality.
+          </p>
+          <button class="btn-primary" data-navigate="normal">Open Module 1 &rarr;</button>
+        </article>
+
+        <article class="module-card">
+          <div class="module-tag">Module 2</div>
+          <h4>Exponential Distribution</h4>
+          <p class="module-subtitle">Cloud Request Inter-arrival Time</p>
+          <p class="module-desc">
+            Model the waiting time between incoming API requests on a cloud server and see how
+            arrival rates affect system load and latency planning.
+          </p>
+          <button class="btn-primary" data-navigate="exponential">Open Module 2 &rarr;</button>
+        </article>
+
+        <article class="module-card">
+          <div class="module-tag">Module 3</div>
+          <h4>Central Limit Theorem</h4>
+          <p class="module-subtitle">Warehouse Processing Time</p>
+          <p class="module-desc">
+            Discover why averaging many individual order packing times produces a predictable
+            bell-shaped distribution—even when single orders are skewed.
+          </p>
+          <button class="btn-primary" data-navigate="clt">Open Module 3 &rarr;</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 1: NORMAL DISTRIBUTION -->
+    <section id="page-normal" class="page" aria-labelledby="normal-heading">
+      <div class="page-header">
+        <div>
+          <span class="module-tag">Module 1</span>
+          <h2 id="normal-heading">Normal Distribution — Manufacturing Quality Control</h2>
+        </div>
+        <button class="btn-secondary" data-navigate="home">&larr; Back to Home</button>
+      </div>
+
+      <div class="module-layout">
+        <!-- 1. Industry Problem Statement -->
+        <section class="card full-width">
+          <h3>1. Industry Problem Statement</h3>
+          <p>
+            A precision manufacturing plant produces metal shafts with a target diameter of
+            <strong>10.00 mm</strong>. Because of minor machine vibrations and material variations,
+            actual shaft diameters vary around the mean <strong>&mu; = 10.00 mm</strong> with a
+            standard deviation of <strong>&sigma; = 0.05 mm</strong>. Any shaft shorter than the
+            Lower Specification Limit (<strong>9.90 mm</strong>) or wider than the Upper
+            Specification Limit (<strong>10.10 mm</strong>) is defective. Quality engineers use
+            the Normal distribution to measure pass rates and catch process drift early.
+          </p>
+        </section>
+
+        <!-- 2. Input Parameters -->
+        <section class="card">
+          <h3>2. Input Parameters</h3>
+          <form class="param-form" id="normal-form" data-module="normal">
+            <div class="form-group">
+              <label for="normal-mean">Mean Diameter (&mu;, in mm)</label>
+              <input type="number" id="normal-mean" value="10.00" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="normal-sd">Standard Deviation (&sigma;, in mm)</label>
+              <input type="number" id="normal-sd" value="0.05" min="0.001" step="0.005" />
+            </div>
+            <div class="form-group">
+              <label for="normal-lsl">Lower Specification Limit (LSL, in mm)</label>
+              <input type="number" id="normal-lsl" value="9.90" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="normal-usl">Upper Specification Limit (USL, in mm)</label>
+              <input type="number" id="normal-usl" value="10.10" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="normal-x">Selected Diameter (x, in mm)</label>
+              <input type="number" id="normal-x" value="10.00" step="0.01" />
+            </div>
+          </form>
+          <div class="error-banner" id="normal-error" role="alert" hidden></div>
+        </section>
+
+        <!-- 3. Mathematical Formula -->
+        <section class="card">
+          <h3>3. Mathematical Formula</h3>
+          <div class="formula-box">
+            <p class="formula-label">Probability Density Function (PDF):</p>
+            <p class="formula-math">
+              f(x) = (1 / (&sigma; &radic;(2&pi;))) &middot; exp( &minus;(x &minus; &mu;)&sup2; / (2&sigma;&sup2;) )
+            </p>
+            <p class="formula-label">Standardization &amp; Interval Probability (CDF):</p>
+            <p class="formula-math">
+              Z = (x &minus; &mu;) / &sigma;, &nbsp; P(LSL &le; X &le; USL) = &Phi;(Z<sub>USL</sub>) &minus; &Phi;(Z<sub>LSL</sub>)
+            </p>
+          </div>
+          <ul class="formula-notes">
+            <li><strong>x</strong>: Selected shaft diameter (mm); <strong>f(x)</strong> has units of mm<sup>&minus;1</sup></li>
+            <li><strong>&mu;, &sigma;</strong>: Process mean (mm) and standard deviation (mm)</li>
+            <li><strong>&Phi;(Z)</strong>: Standard Normal Cumulative Distribution Function</li>
+          </ul>
+        </section>
+
+        <!-- 4. Interactive Calculation Section -->
+        <section class="card">
+          <h3>4. Interactive Calculation Section</h3>
+          <p class="helper-text">
+            Results update automatically whenever any parameter above changes.
+          </p>
+          <div class="results-box" id="normal-results">
+            <div class="metric-row">
+              <span>1. Density at x = <em id="normal-x-label">10.00 mm</em>, f(x):</span>
+              <strong class="metric-val" id="normal-res-pdf">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>2. Acceptable P(LSL &le; X &le; USL):</span>
+              <strong class="metric-val" id="normal-res-pass">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>3. Below Lower Limit P(X &lt; LSL):</span>
+              <strong class="metric-val" id="normal-res-below">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>4. Above Upper Limit P(X &gt; USL):</span>
+              <strong class="metric-val" id="normal-res-above">--</strong>
+            </div>
+            <div class="metric-row highlight-metric">
+              <span>5. Expected Defective Products:</span>
+              <strong class="metric-val" id="normal-res-defect">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>Z-scores (LSL / USL):</span>
+              <strong class="metric-val" id="normal-res-z">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dynamic Visualization -->
+        <section class="card">
+          <h3>5. Dynamic Visualization</h3>
+          <div class="chart-container" id="normal-chart-area">
+            <canvas id="normal-canvas" width="540" height="280" aria-label="Normal Distribution Chart"></canvas>
+            <div class="chart-legend" aria-label="Chart Legend">
+              <span class="legend-item"><span class="legend-swatch swatch-below"></span>Below LSL (Defective)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-pass"></span>Within Spec (Acceptable)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-above"></span>Above USL (Defective)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-point"></span>Selected x</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Interpretation of Results -->
+        <section class="card full-width">
+          <h3>6. Interpretation of Results</h3>
+          <div class="interpretation-box" id="normal-interpretation">
+            <p>Loading interpretation...</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- MODULE 2: EXPONENTIAL DISTRIBUTION -->
+    <section id="page-exponential" class="page" aria-labelledby="exp-heading">
+      <div class="page-header">
+        <div>
+          <span class="module-tag">Module 2</span>
+          <h2 id="exp-heading">Exponential Distribution — Cloud Request Inter-arrival Time</h2>
+        </div>
+        <button class="btn-secondary" data-navigate="home">&larr; Back to Home</button>
+      </div>
+
+      <div class="module-layout">
+        <!-- 1. Industry Problem Statement -->
+        <section class="card full-width">
+          <h3>1. Industry Problem Statement</h3>
+          <p>
+            A cloud API gateway receives incoming requests at an illustrative average rate of
+            <strong>&lambda; = 12 requests per minute</strong> (0.20 requests/second). Assuming a
+            <strong>constant-rate Poisson arrival process</strong> where requests arrive independently,
+            the waiting time <em>T</em> between one arrival and the next follows an Exponential
+            distribution. <em>Note:</em> Inter-arrival time measures the gap between incoming
+            requests arriving at the server—it is <strong>not</strong> the same as server response
+            or processing time.
+          </p>
+        </section>
+
+        <!-- 2. Input Parameters -->
+        <section class="card">
+          <h3>2. Input Parameters</h3>
+          <form class="param-form" id="exp-form" data-module="exponential">
+            <div class="form-group">
+              <label for="exp-lambda">Arrival Rate (&lambda;, requests/minute)</label>
+              <input type="number" id="exp-lambda" value="12" min="0.1" step="0.5" />
+            </div>
+            <div class="form-group">
+              <label for="exp-time">Time Threshold (t, in seconds)</label>
+              <input type="number" id="exp-time" value="5.0" min="0" step="0.5" />
+            </div>
+            <div class="form-group">
+              <label for="exp-t1">Conditional Start Time (t<sub>1</sub>, in seconds)</label>
+              <input type="number" id="exp-t1" value="3.0" min="0" step="0.5" />
+            </div>
+            <div class="form-group">
+              <label for="exp-t2">Conditional End Time (t<sub>2</sub> &ge; t<sub>1</sub>, in seconds)</label>
+              <input type="number" id="exp-t2" value="8.0" min="0" step="0.5" />
+            </div>
+          </form>
+          <div class="error-banner" id="exp-error" role="alert" hidden></div>
+        </section>
+
+        <!-- 3. Mathematical Formula -->
+        <section class="card">
+          <h3>3. Mathematical Formula</h3>
+          <div class="formula-box">
+            <p class="formula-label">Unit Conversion (minute &rarr; second):</p>
+            <p class="formula-math">
+              &lambda;<sub>sec</sub> = &lambda;<sub>min</sub> / 60 &nbsp;(requests/second)
+            </p>
+            <p class="formula-label">PDF, Mean, Variance &amp; CDF (for t &ge; 0):</p>
+            <p class="formula-math">
+              f(t) = &lambda;<sub>sec</sub> &middot; exp(&minus;&lambda;<sub>sec</sub> t), &nbsp; Mean = 1/&lambda;<sub>sec</sub>, &nbsp; Var = 1/&lambda;<sub>sec</sub>&sup2;
+            </p>
+            <p class="formula-math">
+              P(T &le; t) = 1 &minus; exp(&minus;&lambda;<sub>sec</sub> t), &nbsp; P(T &gt; t) = exp(&minus;&lambda;<sub>sec</sub> t)
+            </p>
+            <p class="formula-label">Memoryless Conditional Probability (t<sub>2</sub> &ge; t<sub>1</sub>):</p>
+            <p class="formula-math">
+              P(T &gt; t<sub>2</sub> | T &gt; t<sub>1</sub>) = P(T &gt; t<sub>2</sub> &minus; t<sub>1</sub>) = exp(&minus;&lambda;<sub>sec</sub>(t<sub>2</sub> &minus; t<sub>1</sub>))
+            </p>
+          </div>
+          <ul class="formula-notes">
+            <li><strong>Assumes:</strong> Constant-rate Poisson arrival process (independent arrivals).</li>
+            <li><strong>Units:</strong> Mean in seconds (s), Variance in s&sup2;, Density f(t) in s<sup>&minus;1</sup>.</li>
+          </ul>
+        </section>
+
+        <!-- 4. Interactive Calculation Section -->
+        <section class="card">
+          <h3>4. Interactive Calculation Section</h3>
+          <p class="helper-text">
+            Minutes are converted to seconds (&lambda;<sub>sec</sub> = <span id="exp-lambda-sec-label">0.2000 req/s</span>) before calculating.
+          </p>
+          <div class="results-box" id="exp-results">
+            <div class="metric-row">
+              <span>1. Mean Inter-arrival Time (1/&lambda;<sub>sec</sub>):</span>
+              <strong class="metric-val" id="exp-res-mean">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>2. Variance (1/&lambda;<sub>sec</sub>&sup2;):</span>
+              <strong class="metric-val" id="exp-res-var">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>3. P(T &le; t):</span>
+              <strong class="metric-val" id="exp-res-le">--</strong>
+            </div>
+            <div class="metric-row">
+              <span>4. P(T &gt; t):</span>
+              <strong class="metric-val" id="exp-res-gt">--</strong>
+            </div>
+            <div class="metric-row highlight-metric">
+              <span>5. P(T &gt; t<sub>2</sub> | T &gt; t<sub>1</sub>):</span>
+              <strong class="metric-val" id="exp-res-cond">--</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dynamic Visualization -->
+        <section class="card">
+          <h3>5. Dynamic Visualization</h3>
+          <div class="chart-container" id="exp-chart-area">
+            <canvas id="exp-canvas" width="540" height="280" aria-label="Exponential Distribution Chart"></canvas>
+            <div class="chart-legend" aria-label="Chart Legend">
+              <span class="legend-item"><span class="legend-swatch swatch-exp-le"></span>P(T &le; t)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-exp-gt"></span>P(T &gt; t)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-point"></span>Mean (1/&lambda;<sub>sec</sub>)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Interpretation of Results -->
+        <section class="card full-width">
+          <h3>6. Interpretation of Results</h3>
+          <div class="interpretation-box" id="exp-interpretation">
+            <p>Loading interpretation...</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- MODULE 3: CENTRAL LIMIT THEOREM -->
+    <section id="page-clt" class="page" aria-labelledby="clt-heading">
+      <div class="page-header">
+        <div>
+          <span class="module-tag">Module 3</span>
+          <h2 id="clt-heading">Central Limit Theorem — Warehouse Processing Time</h2>
+        </div>
+        <button class="btn-secondary" data-navigate="home">&larr; Back to Home</button>
+      </div>
+
+      <div class="module-layout">
+        <!-- 1. Industry Problem Statement -->
+        <section class="card full-width">
+          <h3>1. Industry Problem Statement</h3>
+          <p>
+            In an e-commerce fulfillment warehouse, the time to pick and pack a single order can
+            vary widely and is often right-skewed (some complex orders take much longer).
+            However, operations managers care about the <strong>average processing time across a batch of n orders</strong>.
+            The Central Limit Theorem (CLT) shows that as batch size <em>n</em> grows, the distribution
+            of sample averages becomes approximately Normal—making shift planning predictable.
+          </p>
+        </section>
+
+        <!-- 2. Input Parameters -->
+        <section class="card">
+          <h3>2. Input Parameters</h3>
+          <form class="param-form" data-module="clt">
+            <div class="form-group">
+              <label for="clt-pop-mean">Population Mean Order Time (&mu;, minutes)</label>
+              <input type="number" id="clt-pop-mean" value="12.0" min="0.5" step="0.5" />
+            </div>
+            <div class="form-group">
+              <label for="clt-pop-sd">Population Std. Deviation (&sigma;, minutes)</label>
+              <input type="number" id="clt-pop-sd" value="4.0" min="0.1" step="0.5" />
+            </div>
+            <div class="form-group">
+              <label for="clt-sample-size">Batch / Sample Size (n orders)</label>
+              <input type="number" id="clt-sample-size" value="30" min="1" max="500" step="1" />
+            </div>
+            <div class="form-group">
+              <label for="clt-num-samples">Number of Simulated Batches</label>
+              <input type="number" id="clt-num-samples" value="500" min="50" max="5000" step="50" />
+            </div>
+          </form>
+        </section>
+
+        <!-- 3. Mathematical Formula -->
+        <section class="card">
+          <h3>3. Mathematical Formula</h3>
+          <div class="formula-box">
+            <p class="formula-label">Distribution of the Sample Mean (X&#772;) for large n:</p>
+            <p class="formula-math">
+              X&#772; &sim; Normal( &mu;, &sigma;&sup2; / n )
+            </p>
+            <p class="formula-label">Standard Error of the Mean (SE):</p>
+            <p class="formula-math">
+              SE = &sigma; / &radic;n
+            </p>
+          </div>
+          <ul class="formula-notes">
+            <li><strong>&mu;</strong>: Average time per individual order</li>
+            <li><strong>&sigma;</strong>: Variability of individual order times</li>
+            <li><strong>n</strong>: Number of orders in each batch</li>
+          </ul>
+        </section>
+
+        <!-- 4. Interactive Calculation Section -->
+        <section class="card">
+          <h3>4. Interactive Calculation Section</h3>
+          <p class="helper-text">
+            Set the order parameters and batch size to simulate sample means and compute Standard Error.
+          </p>
+          <button type="button" class="btn-primary calc-stub-btn" data-module="clt">
+            Run CLT Simulation
+          </button>
+          <div class="results-placeholder" id="clt-results">
+            <div class="metric-row">
+              <span>Expected Batch Mean (&mu;):</span>
+              <strong>-- (Pending calculation)</strong>
+            </div>
+            <div class="metric-row">
+              <span>Theoretical Standard Error (&sigma;/&radic;n):</span>
+              <strong>-- (Pending calculation)</strong>
+            </div>
+            <div class="metric-row">
+              <span>Simulated Sample Mean Spread:</span>
+              <strong>-- (Pending calculation)</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Dynamic Visualization -->
+        <section class="card">
+          <h3>5. Dynamic Visualization</h3>
+          <div class="chart-placeholder" id="clt-chart-area">
+            <canvas id="clt-canvas" width="520" height="260" aria-label="Central Limit Theorem Chart"></canvas>
+            <p class="placeholder-caption">
+              Histogram of batch averages &amp; overlaid Normal curve will render here in the next step.
+            </p>
+          </div>
+        </section>
+
+        <!-- 6. Interpretation of Results -->
+        <section class="card full-width">
+          <h3>6. Interpretation of Results</h3>
+          <div class="interpretation-box" id="clt-interpretation">
+            <p>
+              Once calculations are enabled, this section will explain how increasing batch size
+              <em>n</em> narrows the spread of average processing times, helping warehouse managers
+              set accurate shift schedules and delivery promises.
+            </p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Continuous Probability Distributions: Industry Applications &bull; Undergraduate AIML Educational Tool</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
