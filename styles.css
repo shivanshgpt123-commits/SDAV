@@ -551,6 +551,16 @@ body {
   border: 1px solid #d97706;
 }
 
+.swatch-clt-hist {
+  background-color: rgba(41, 128, 185, 0.65);
+  border: 1px solid #1d4ed8;
+}
+
+.swatch-clt-norm {
+  background-color: #dc2626;
+  border: 1px solid #b91c1c;
+}
+
 /* Footer */
 .site-footer {
   text-align: center;

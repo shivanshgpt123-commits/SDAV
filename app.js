@@ -1,7 +1,7 @@
 /**
  * Continuous Probability Distributions: Industry Applications
- * Module 1 (Normal Distribution) is fully implemented.
- * Modules 2 and 3 remain scaffolded for subsequent prompts.
+ * Modules 1 (Normal), 2 (Exponential), and 3 (Central Limit Theorem)
+ * are fully implemented with interactive calculations and Canvas plots.
  */
 
 (function () {
@@ -41,6 +41,13 @@
       const isOpen = mainNav.classList.toggle('open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
+  }
+
+  // Deep-link support via ?page= or #hash (e.g., #normal, #exponential, #clt)
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialPage = urlParams.get('page') || (window.location.hash ? window.location.hash.slice(1) : '');
+  if (['home', 'normal', 'exponential', 'clt'].includes(initialPage)) {
+    showPage(initialPage);
   }
 
   // =========================================================================
@@ -587,43 +594,316 @@
   updateExpModule();
 
   // =========================================================================
-  // Placeholder Canvas Helper for Module 3 (Pending Prompt 4)
+  // Module 3: Central Limit Theorem (Warehouse Processing Time)
   // =========================================================================
+  const cltInputs = {
+    popMean: document.getElementById('clt-pop-mean'),
+    popSd: document.getElementById('clt-pop-sd'),
+    sampleSize: document.getElementById('clt-sample-size'),
+    numBatches: document.getElementById('clt-num-samples'),
+  };
+
+  const cltOutputs = {
+    error: document.getElementById('clt-error'),
+    runBtn: document.getElementById('clt-run-btn'),
+    nLabel: document.getElementById('clt-n-label'),
+    mean: document.getElementById('clt-res-mean'),
+    seTh: document.getElementById('clt-res-se-th'),
+    seEmp: document.getElementById('clt-res-se-emp'),
+    compare: document.getElementById('clt-res-compare'),
+    interpretation: document.getElementById('clt-interpretation'),
+    canvas: document.getElementById('clt-canvas'),
+  };
+
+  function sampleStandardNormal() {
+    let u1 = 0;
+    let u2 = 0;
+    while (u1 === 0) u1 = Math.random();
+    while (u2 === 0) u2 = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+  }
+
+  function sampleGamma(shape, scale) {
+    if (shape < 1) {
+      const u = Math.random() || 1e-12;
+      return sampleGamma(1 + shape, scale) * Math.pow(u, 1 / shape);
+    }
+    const d = shape - 1 / 3;
+    const c = 1 / Math.sqrt(9 * d);
+    while (true) {
+      let x = sampleStandardNormal();
+      let v = 1 + c * x;
+      if (v <= 0) continue;
+      v = v * v * v;
+      const u = Math.random();
+      if (u < 1 - 0.0331 * x * x * x * x) return d * v * scale;
+      if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
+    }
+  }
+
+  function sampleSkewedOrderTime(popMean, popSd) {
+    // When popMean == popSd, exact Exponential(mean = popMean)
+    if (Math.abs(popMean - popSd) < 1e-9) {
+      const u = Math.random() || 1e-12;
+      return -popMean * Math.log(u);
+    }
+    // General positively skewed Gamma with matching mean and SD
+    const shape = (popMean * popMean) / (popSd * popSd);
+    const scale = (popSd * popSd) / popMean;
+    return sampleGamma(shape, scale);
+  }
+
+  function simulateBatchMeans(popMean, popSd, n, numBatches) {
+    const means = new Array(numBatches);
+    let sumMeans = 0;
+    for (let b = 0; b < numBatches; b++) {
+      let batchSum = 0;
+      for (let i = 0; i < n; i++) {
+        batchSum += sampleSkewedOrderTime(popMean, popSd);
+      }
+      const m = batchSum / n;
+      means[b] = m;
+      sumMeans += m;
+    }
+    const meanOfMeans = sumMeans / numBatches;
+    let sqDiff = 0;
+    for (let b = 0; b < numBatches; b++) {
+      const diff = means[b] - meanOfMeans;
+      sqDiff += diff * diff;
+    }
+    const empSe = Math.sqrt(sqDiff / Math.max(1, numBatches - 1));
+    const thSe = popSd / Math.sqrt(n);
+    return { n, means, meanOfMeans, empSe, thSe };
+  }
+
+  function drawCltPanel(ctx, sim, popMean, x0, y0, pw, ph, isHighlighted) {
+    const pad = { top: 24, right: 10, bottom: 28, left: 32 };
+    const plotW = pw - pad.left - pad.right;
+    const plotH = ph - pad.top - pad.bottom;
+
+    // Panel card background
+    ctx.save();
+    ctx.fillStyle = isHighlighted ? '#f0f7ff' : '#ffffff';
+    ctx.strokeStyle = isHighlighted ? '#2563eb' : '#e2e8f0';
+    ctx.lineWidth = isHighlighted ? 1.6 : 1;
+    ctx.fillRect(x0, y0, pw, ph);
+    ctx.strokeRect(x0, y0, pw, ph);
+    ctx.restore();
+
+    const vals = sim.means;
+    let minV = Infinity;
+    let maxV = -Infinity;
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i] < minV) minV = vals[i];
+      if (vals[i] > maxV) maxV = vals[i];
+    }
+    minV = Math.max(0, Math.min(minV, popMean - 3.5 * sim.thSe));
+    maxV = Math.max(maxV, popMean + 3.5 * sim.thSe);
+    if (maxV <= minV) maxV = minV + 1;
+
+    const bins = 24;
+    const binW = (maxV - minV) / bins;
+    const counts = new Array(bins).fill(0);
+    for (let i = 0; i < vals.length; i++) {
+      let idx = Math.floor((vals[i] - minV) / binW);
+      if (idx < 0) idx = 0;
+      if (idx >= bins) idx = bins - 1;
+      counts[idx]++;
+    }
+    const densities = counts.map((c) => c / (vals.length * binW));
+    let maxY = Math.max(...densities);
+    const normPeak = normalPdf(popMean, popMean, sim.thSe);
+    maxY = Math.max(maxY, normPeak) * 1.15;
+
+    const toPxX = (v) => x0 + pad.left + ((v - minV) / (maxV - minV)) * plotW;
+    const toPxY = (d) => y0 + pad.top + plotH - (d / maxY) * plotH;
+    const baseY = toPxY(0);
+
+    // Histogram bars
+    ctx.fillStyle = 'rgba(41, 128, 185, 0.65)';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.8;
+    for (let i = 0; i < bins; i++) {
+      const bx = toPxX(minV + i * binW);
+      const bx2 = toPxX(minV + (i + 1) * binW);
+      const by = toPxY(densities[i]);
+      ctx.fillRect(bx, by, Math.max(1, bx2 - bx), baseY - by);
+      ctx.strokeRect(bx, by, Math.max(1, bx2 - bx), baseY - by);
+    }
+
+    // Theoretical Normal curve overlay
+    ctx.beginPath();
+    const steps = 100;
+    for (let i = 0; i <= steps; i++) {
+      const xv = minV + (i / steps) * (maxV - minV);
+      const yv = normalPdf(xv, popMean, sim.thSe);
+      const px = toPxX(xv);
+      const py = toPxY(yv);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Population mean line
+    const meanPx = toPxX(popMean);
+    ctx.save();
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(meanPx, y0 + pad.top);
+    ctx.lineTo(meanPx, baseY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 + pad.left, y0 + pad.top);
+    ctx.lineTo(x0 + pad.left, baseY);
+    ctx.lineTo(x0 + pad.left + plotW, baseY);
+    ctx.stroke();
+
+    // Title
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 10.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`n = ${sim.n} (Th SE=${sim.thSe.toFixed(2)}, Emp=${sim.empSe.toFixed(2)})`, x0 + pad.left + plotW / 2, y0 + 14);
+
+    // X ticks (min, mean, max)
+    ctx.fillStyle = '#475569';
+    ctx.font = '9.5px sans-serif';
+    ctx.fillText(minV.toFixed(1), x0 + pad.left, baseY + 12);
+    ctx.fillText(popMean.toFixed(1), meanPx, baseY + 12);
+    ctx.fillText(maxV.toFixed(1), x0 + pad.left + plotW, baseY + 12);
+  }
+
   function drawPlaceholderCanvas(canvasId, label) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
-
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 1.5;
-
-    ctx.beginPath();
-    ctx.moveTo(45, 25);
-    ctx.lineTo(45, h - 35);
-    ctx.lineTo(w - 25, h - 35);
-    ctx.stroke();
-
     ctx.fillStyle = '#64748b';
-    ctx.font = '14px sans-serif';
+    ctx.font = '13px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(label, w / 2, h / 2);
   }
 
-  drawPlaceholderCanvas('clt-canvas', 'CLT Simulation Plot Area (Ready for Module 3)');
+  function clearCltOutputs(message) {
+    cltOutputs.error.textContent = message;
+    cltOutputs.error.hidden = false;
+    cltOutputs.mean.textContent = '--';
+    cltOutputs.seTh.textContent = '--';
+    cltOutputs.seEmp.textContent = '--';
+    cltOutputs.compare.innerHTML = '';
+    cltOutputs.interpretation.className = 'interpretation-box status-bad';
+    cltOutputs.interpretation.innerHTML = `<p><strong>Invalid Input:</strong> ${message}</p>`;
+    drawPlaceholderCanvas('clt-canvas', 'Fix input parameters to run CLT simulation');
+  }
 
-  document.querySelectorAll('.calc-stub-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mod = btn.dataset.module;
-      if (mod === 'clt') {
-        const target = document.getElementById('clt-interpretation');
-        if (target) {
-          target.innerHTML =
-            '<p><strong>Layout Ready:</strong> Interactive calculations and dynamic plotting for this module will be added in the next step.</p>';
-        }
-      }
-    });
+  function updateCltModule() {
+    const popMean = parseFloat(cltInputs.popMean.value);
+    const popSd = parseFloat(cltInputs.popSd.value);
+    const nSelected = parseInt(cltInputs.sampleSize.value, 10);
+    const numBatches = parseInt(cltInputs.numBatches.value, 10);
+
+    if ([popMean, popSd, nSelected, numBatches].some((v) => Number.isNaN(v))) {
+      clearCltOutputs('Please enter valid numbers for all parameters.');
+      return;
+    }
+    if (popMean <= 0 || popSd <= 0) {
+      clearCltOutputs('Population mean (μ) and standard deviation (σ) must be greater than 0.');
+      return;
+    }
+    if (nSelected < 1 || nSelected > 500) {
+      clearCltOutputs('Batch size (n) must be between 1 and 500.');
+      return;
+    }
+    if (numBatches < 50 || numBatches > 5000) {
+      clearCltOutputs('Number of simulated batches must be between 50 and 5000.');
+      return;
+    }
+
+    cltOutputs.error.hidden = true;
+
+    const compareNs = [1, 5, 30, 50];
+    const sims = compareNs.map((nVal) => simulateBatchMeans(popMean, popSd, nVal, numBatches));
+    const selectedSim = compareNs.includes(nSelected)
+      ? sims.find((s) => s.n === nSelected)
+      : simulateBatchMeans(popMean, popSd, nSelected, numBatches);
+
+    cltOutputs.nLabel.textContent = String(nSelected);
+    cltOutputs.mean.textContent = `${popMean.toFixed(2)} min / ${selectedSim.meanOfMeans.toFixed(3)} min`;
+    cltOutputs.seTh.textContent = `${selectedSim.thSe.toFixed(4)} min`;
+    cltOutputs.seEmp.textContent = `${selectedSim.empSe.toFixed(4)} min`;
+
+    cltOutputs.compare.innerHTML = sims
+      .map(
+        (s) =>
+          `<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px dashed #e2e8f0;">` +
+          `<span>n = ${s.n}</span>` +
+          `<span>Mean = ${s.meanOfMeans.toFixed(3)} min</span>` +
+          `<span>Theory SE = ${s.thSe.toFixed(4)} | Emp SE = ${s.empSe.toFixed(4)}</span>` +
+          `</div>`
+      )
+      .join('');
+
+    const canvas = cltOutputs.canvas;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const gap = 8;
+      const pw = (w - gap * 3) / 2;
+      const ph = (h - gap * 3) / 2;
+      const positions = [
+        [gap, gap],
+        [gap * 2 + pw, gap],
+        [gap, gap * 2 + ph],
+        [gap * 2 + pw, gap * 2 + ph],
+      ];
+      sims.forEach((sim, idx) => {
+        const [px, py] = positions[idx];
+        drawCltPanel(ctx, sim, popMean, px, py, pw, ph, sim.n === nSelected);
+      });
+    }
+
+    const popType = Math.abs(popMean - popSd) < 1e-9
+      ? `skewed Exponential(μ = ${popMean.toFixed(1)} min, σ = ${popSd.toFixed(1)} min)`
+      : `positively skewed Gamma(μ = ${popMean.toFixed(1)} min, σ = ${popSd.toFixed(1)} min)`;
+
+    cltOutputs.interpretation.className = nSelected >= 30 ? 'interpretation-box status-good' : 'interpretation-box status-warn';
+    cltOutputs.interpretation.innerHTML = `
+      <p>
+        <strong>CLT Simulation Summary (${numBatches} batches from ${popType}):</strong>
+        At <strong>n = 1</strong>, individual order times are strongly right-skewed (Empirical SE = <strong>${sims[0].empSe.toFixed(3)} min</strong>).
+        As batch size increases to <strong>n = ${nSelected}</strong>, the sampling distribution of batch means becomes symmetric and bell-shaped around
+        <strong>${selectedSim.meanOfMeans.toFixed(3)} min</strong>, with Empirical SE = <strong>${selectedSim.empSe.toFixed(4)} min</strong>
+        closely matching Theoretical SE = &sigma;/&radic;n = <strong>${selectedSim.thSe.toFixed(4)} min</strong>.
+      </p>
+      <p style="margin-top: 0.45rem;">
+        <strong>Warehouse Impact:</strong> Averaging batches of 30+ orders cuts variability by more than 5.4&times; compared to single orders,
+        allowing managers to forecast shift completion times reliably using the Normal approximation.
+      </p>
+    `;
+  }
+
+  if (cltOutputs.runBtn) {
+    cltOutputs.runBtn.addEventListener('click', updateCltModule);
+  }
+  Object.values(cltInputs).forEach((inputEl) => {
+    if (inputEl) {
+      inputEl.addEventListener('input', updateCltModule);
+      inputEl.addEventListener('change', updateCltModule);
+    }
   });
+
+  // Initialize Module 3 on load
+  updateCltModule();
 })();

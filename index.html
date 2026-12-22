@@ -365,10 +365,10 @@
         <!-- 2. Input Parameters -->
         <section class="card">
           <h3>2. Input Parameters</h3>
-          <form class="param-form" data-module="clt">
+          <form class="param-form" id="clt-form" data-module="clt">
             <div class="form-group">
               <label for="clt-pop-mean">Population Mean Order Time (&mu;, minutes)</label>
-              <input type="number" id="clt-pop-mean" value="12.0" min="0.5" step="0.5" />
+              <input type="number" id="clt-pop-mean" value="4.0" min="0.5" step="0.5" />
             </div>
             <div class="form-group">
               <label for="clt-pop-sd">Population Std. Deviation (&sigma;, minutes)</label>
@@ -380,15 +380,20 @@
             </div>
             <div class="form-group">
               <label for="clt-num-samples">Number of Simulated Batches</label>
-              <input type="number" id="clt-num-samples" value="500" min="50" max="5000" step="50" />
+              <input type="number" id="clt-num-samples" value="2000" min="50" max="5000" step="50" />
             </div>
           </form>
+          <div class="error-banner" id="clt-error" role="alert" hidden></div>
         </section>
 
         <!-- 3. Mathematical Formula -->
         <section class="card">
           <h3>3. Mathematical Formula</h3>
           <div class="formula-box">
+            <p class="formula-label">Exponential Population (&mu; = &sigma; = 4 min):</p>
+            <p class="formula-math">
+              f(x) = (1/&mu;) &middot; exp(&minus;x/&mu;), &nbsp; x &ge; 0
+            </p>
             <p class="formula-label">Distribution of the Sample Mean (X&#772;) for large n:</p>
             <p class="formula-math">
               X&#772; &sim; Normal( &mu;, &sigma;&sup2; / n )
@@ -399,8 +404,8 @@
             </p>
           </div>
           <ul class="formula-notes">
-            <li><strong>&mu;</strong>: Average time per individual order</li>
-            <li><strong>&sigma;</strong>: Variability of individual order times</li>
+            <li><strong>&mu;</strong>: Average time per individual order (minutes)</li>
+            <li><strong>&sigma;</strong>: Variability of individual order times (minutes)</li>
             <li><strong>n</strong>: Number of orders in each batch</li>
           </ul>
         </section>
@@ -409,23 +414,27 @@
         <section class="card">
           <h3>4. Interactive Calculation Section</h3>
           <p class="helper-text">
-            Set the order parameters and batch size to simulate sample means and compute Standard Error.
+            Generates positively skewed Exponential/Gamma batches and compares sample sizes n = 1, 5, 30, and 50.
           </p>
-          <button type="button" class="btn-primary calc-stub-btn" data-module="clt">
+          <button type="button" class="btn-primary" id="clt-run-btn" data-module="clt" style="margin-bottom: 0.85rem;">
             Run CLT Simulation
           </button>
-          <div class="results-placeholder" id="clt-results">
+          <div class="results-box" id="clt-results">
             <div class="metric-row">
-              <span>Expected Batch Mean (&mu;):</span>
-              <strong>-- (Pending calculation)</strong>
+              <span>Expected Batch Mean (&mu;) / Simulated Mean:</span>
+              <strong class="metric-val" id="clt-res-mean">--</strong>
             </div>
             <div class="metric-row">
-              <span>Theoretical Standard Error (&sigma;/&radic;n):</span>
-              <strong>-- (Pending calculation)</strong>
+              <span>Theoretical Standard Error (&sigma;/&radic;n) for n=<span id="clt-n-label">30</span>:</span>
+              <strong class="metric-val" id="clt-res-se-th">--</strong>
             </div>
-            <div class="metric-row">
-              <span>Simulated Sample Mean Spread:</span>
-              <strong>-- (Pending calculation)</strong>
+            <div class="metric-row highlight-metric">
+              <span>Empirical Standard Error (Simulated SD of X&#772;):</span>
+              <strong class="metric-val" id="clt-res-se-emp">--</strong>
+            </div>
+            <div class="metric-row" style="flex-direction: column; align-items: stretch; gap: 0.35rem;">
+              <span>Comparison Across Batch Sizes (n = 1, 5, 30, 50):</span>
+              <div id="clt-res-compare" style="font-size: 0.82rem; font-variant-numeric: tabular-nums;"></div>
             </div>
           </div>
         </section>
@@ -433,11 +442,13 @@
         <!-- 5. Dynamic Visualization -->
         <section class="card">
           <h3>5. Dynamic Visualization</h3>
-          <div class="chart-placeholder" id="clt-chart-area">
-            <canvas id="clt-canvas" width="520" height="260" aria-label="Central Limit Theorem Chart"></canvas>
-            <p class="placeholder-caption">
-              Histogram of batch averages &amp; overlaid Normal curve will render here in the next step.
-            </p>
+          <div class="chart-container" id="clt-chart-area">
+            <canvas id="clt-canvas" width="580" height="380" aria-label="Central Limit Theorem Chart"></canvas>
+            <div class="chart-legend" aria-label="Chart Legend">
+              <span class="legend-item"><span class="legend-swatch swatch-clt-hist"></span>Simulated Batch Means</span>
+              <span class="legend-item"><span class="legend-swatch swatch-clt-norm"></span>Theoretical Normal N(&mu;, &sigma;&sup2;/n)</span>
+              <span class="legend-item"><span class="legend-swatch swatch-point"></span>Population Mean (&mu;)</span>
+            </div>
           </div>
         </section>
 
@@ -445,11 +456,7 @@
         <section class="card full-width">
           <h3>6. Interpretation of Results</h3>
           <div class="interpretation-box" id="clt-interpretation">
-            <p>
-              Once calculations are enabled, this section will explain how increasing batch size
-              <em>n</em> narrows the spread of average processing times, helping warehouse managers
-              set accurate shift schedules and delivery promises.
-            </p>
+            <p>Loading simulation...</p>
           </div>
         </section>
       </div>
